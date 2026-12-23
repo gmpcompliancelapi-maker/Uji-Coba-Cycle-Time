@@ -5841,6 +5841,20 @@
         return pre + String(mx + 1).padStart(4, "0");
       }
 
+      const numFmt = (n) => String(Math.round((Number(n) || 0) * 100) / 100).replace(".", ",");
+      const $a = (id) => document.getElementById(id);
+      const gv = (id) => { const el = $a(id); return el ? String(el.value || "").trim() : ""; };
+      function actDownloadCsv(name, rows) {
+        const q = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+        const blob = new Blob(["\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      }
+      function monthNow() { return getSystemTodayStr().slice(0, 7); }
+      function updateActNavCount() {
+        const n = activities.filter(a => a.kind === "VER" && a.status === "OPEN").length;
+        document.querySelectorAll("[data-ver-count]").forEach(el => { el.textContent = n; el.classList.toggle("hidden", !n); });
+      }
       /* ===== NOTULEN (kind MTG) & AGENDA (kind EVT), disimpan bersama activities ===== */
       (function () {
         const edit = { mt: null, ev: null };
@@ -5940,20 +5954,6 @@
         setTimeout(() => { reset("mt"); reset("ev"); render(); }, 0);
       })();
 
-      const numFmt = (n) => String(Math.round((Number(n) || 0) * 100) / 100).replace(".", ",");
-      const $a = (id) => document.getElementById(id);
-      const gv = (id) => { const el = $a(id); return el ? String(el.value || "").trim() : ""; };
-      function actDownloadCsv(name, rows) {
-        const q = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
-        const blob = new Blob(["\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
-        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
-        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      }
-      function monthNow() { return getSystemTodayStr().slice(0, 7); }
-      function updateActNavCount() {
-        const n = activities.filter(a => a.kind === "VER" && a.status === "OPEN").length;
-        document.querySelectorAll("[data-ver-count]").forEach(el => { el.textContent = n; el.classList.toggle("hidden", !n); });
-      }
       /* Ketik No. Bets -> nama produk muncul otomatis (dari batch yang ada, atau kode AA di Master Produk) */
       function productInfoForBets(v) {
         const bets = normalizeBets(v);
