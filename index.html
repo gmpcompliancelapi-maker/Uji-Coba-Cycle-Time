@@ -61,17 +61,12 @@
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js" crossorigin />
 <style>
 @media screen {
-  #theme-tint { position: fixed; inset: 0; pointer-events: none; z-index: 2147483647; mix-blend-mode: multiply; }
-  html[data-theme="sepia"] #theme-tint { background: #f6ead2; }
-  html[data-theme="green"] #theme-tint { background: #e3f2e6; }
-  html[data-theme="blue"] #theme-tint { background: #e2edfa; }
-  html[data-theme="pink"] #theme-tint { background: #fbdfea; }
   html.dark { filter: invert(.92) hue-rotate(180deg); background: #fff; min-height: 100%; }
   html.dark img, html.dark video, html.dark canvas, html.dark iframe { filter: invert(1) hue-rotate(180deg); }
 }
 </style>
 <script>
-  try { const t = localStorage.getItem("ct_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.dataset.theme = t; document.documentElement.classList.toggle("dark", t === "dark"); } catch (e) {}
+  try { const t = localStorage.getItem("ct_theme"); if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark"); } catch (e) {}
 </script>
 </head>
 <body class="bg-slate-100 text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
@@ -7398,18 +7393,13 @@
       window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
     }
   </script>
-<div id="theme-tint" aria-hidden="true"></div>
-<select id="theme-sel" aria-label="Warna tampilan" class="fixed bottom-4 left-4 z-40 px-3 py-2 rounded-full text-xs font-bold bg-white border border-slate-300 text-slate-800 shadow-lg print:hidden">
-  <option value="light">Terang</option><option value="dark">Gelap</option><option value="sepia">Sepia</option><option value="green">Hijau lembut</option><option value="blue">Biru lembut</option><option value="pink">Pink</option>
-</select>
+<button type="button" id="theme-btn" class="fixed bottom-4 left-4 z-40 px-3 py-2 rounded-full text-xs font-bold bg-white border border-slate-300 text-slate-800 shadow-lg print:hidden"></button>
 <script>
   (function () {
-    const sel = document.getElementById("theme-sel"), root = document.documentElement;
-    sel.value = root.dataset.theme || "light";
-    sel.onchange = () => {
-      root.dataset.theme = sel.value; root.classList.toggle("dark", sel.value === "dark");
-      try { localStorage.setItem("ct_theme", sel.value); } catch (e) {}
-    };
+    const b = document.getElementById("theme-btn"), root = document.documentElement;
+    const label = () => { b.textContent = root.classList.contains("dark") ? "Mode terang" : "Mode gelap"; };
+    b.onclick = () => { const d = root.classList.toggle("dark"); try { localStorage.setItem("ct_theme", d ? "dark" : "light"); } catch (e) {} label(); };
+    label();
   })();
 </script>
 </body>
