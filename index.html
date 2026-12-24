@@ -59,6 +59,15 @@
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js" crossorigin />
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js" crossorigin />
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js" crossorigin />
+<style>
+@media screen {
+  html.dark { filter: invert(.92) hue-rotate(180deg); background: #fff; min-height: 100%; }
+  html.dark img, html.dark video, html.dark canvas, html.dark iframe { filter: invert(1) hue-rotate(180deg); }
+}
+</style>
+<script>
+  try { const t = localStorage.getItem("ct_theme"); if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark"); } catch (e) {}
+</script>
 </head>
 <body class="bg-slate-100 text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
 
@@ -1108,6 +1117,7 @@
 <div class="flex flex-col lg:flex-row gap-3 items-start">
 <div data-drop="" class="w-full lg:w-72 shrink-0 bg-white border border-slate-200 rounded-2xl p-3 space-y-2">
 <input id="pb-q" type="search" placeholder="Cari bets atau produk" aria-label="Cari batch" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl">
+<div class="flex gap-2"><input id="pb-new" placeholder="No. Bets baru" aria-label="No. Bets baru" class="min-w-0 flex-1 px-3 py-2 text-xs border border-slate-300 rounded-xl"><button type="button" data-pb="new" class="shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white">+ Bets baru</button></div>
 <div id="pb-list" class="space-y-2 max-h-[70vh] overflow-y-auto"></div></div>
 <div class="w-full min-w-0 overflow-x-auto"><div id="pb-grid" class="grid gap-1.5 min-w-[640px]"></div></div></div></div>
     <div data-view="kpi" class="hidden space-y-5">
@@ -6040,6 +6050,13 @@
         root.addEventListener("click", (e) => {
           const b = e.target.closest("[data-pb]"); if (!b) return;
           const a = b.dataset.pb, step = a === "next" ? 1 : -1;
+          if (a === "new") {
+            const bets = normalizeBets(gv("pb-new"));
+            if (!bets) return showToast("Ketik No. Bets dulu.", "error");
+            if (tgFindBatch(gv("pb-new"))) { $a("pb-q").value = bets; render(); return showToast("Bets itu sudah ada. Drag kartunya ke tanggal.", "error"); }
+            tgNewOpen(bets); $a("pb-new").value = "";
+            return;
+          }
           if (a === "assign") { if (picked.size) move([...picked], b.dataset.d); return; }
           if (a === "week" || a === "month") mode = a;
           else if (a === "today") cursor = getSystemTodayStr();
@@ -7376,5 +7393,14 @@
       window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
     }
   </script>
+<button type="button" id="theme-btn" class="fixed bottom-4 left-4 z-40 px-3 py-2 rounded-full text-xs font-bold bg-white border border-slate-300 text-slate-800 shadow-lg print:hidden"></button>
+<script>
+  (function () {
+    const b = document.getElementById("theme-btn"), root = document.documentElement;
+    const label = () => { b.textContent = root.classList.contains("dark") ? "Mode terang" : "Mode gelap"; };
+    b.onclick = () => { const d = root.classList.toggle("dark"); try { localStorage.setItem("ct_theme", d ? "dark" : "light"); } catch (e) {} label(); };
+    label();
+  })();
+</script>
 </body>
 </html>
