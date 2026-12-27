@@ -627,6 +627,7 @@
       <a href="#papan" data-nav="papan" class="px-3.5 py-2 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300 transition">Papan Rilis</a>
       <a href="#analisa" data-nav="analisa" class="px-3.5 py-2 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300 transition">Analisa <span data-rj-count class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-red-100 text-red-800 text-[10px] font-extrabold" title="Hari dengan target release tidak tercapai yang belum dijustifikasi"></span></a>
       <a href="#issue" data-nav="issue" class="px-3.5 py-2 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300 transition">Issue <span data-issue-count class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold"></span></a>
+      <a href="#lpb" data-nav="lpb" class="px-3.5 py-2 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300 transition">Penyimpangan</a>
       <a href="#copybr" data-nav="copybr" class="px-3.5 py-2 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300 transition">Copy BR <span data-copybr-count class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-extrabold"></span></a>
       <a href="#ipc" data-nav="ipc" class="px-3.5 py-2 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300 transition">IPC</a>
       <a href="#verif" data-nav="verif" class="px-3.5 py-2 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300 transition">Verifikasi <span data-ver-count class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-red-100 text-red-800 text-[10px] font-extrabold"></span></a>
@@ -832,6 +833,24 @@
         </div>
         <label class="flex items-center gap-2 px-4 sm:px-5 py-2.5 text-xs text-slate-600"><input type="checkbox" id="is-show-done" /> Tampilkan yang sudah selesai</label>
         <ul id="is-list" class="border-t border-slate-200 divide-y divide-slate-100"></ul>
+      </section>
+    </div>
+    <div data-view="lpb" class="hidden">
+      <section class="bg-white border border-slate-200 rounded-2xl shadow-xs">
+        <div class="p-4 sm:p-5 border-b border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><h2 class="text-sm font-bold text-slate-900">Laporan Penyimpangan</h2><p id="lpb-info" class="text-xs text-slate-500"></p></div>
+            <button type="button" id="lpb-refresh" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-50">Muat ulang</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+            <input type="search" id="lpb-q" aria-label="Cari penyimpangan" placeholder="Cari No. LPB, produk, batch, deskripsi" class="sm:col-span-2 px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/25" />
+            <select id="lpb-status" data-key="status" data-label="Semua status" aria-label="Status" class="px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/25"></select>
+            <select id="lpb-area" data-key="area" data-label="Semua area" aria-label="Area" class="px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/25"></select>
+            <select id="lpb-kategori" data-key="kategori" data-label="Semua kategori" aria-label="Kategori" class="px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/25"></select>
+          </div>
+        </div>
+        <ul id="lpb-list" class="divide-y divide-slate-100"></ul>
+        <button type="button" id="lpb-more" class="hidden w-full py-3 text-xs font-bold text-blue-700 border-t border-slate-200">Tampilkan lebih banyak</button>
       </section>
     </div>
     <div data-view="analisa" class="hidden flex flex-col gap-5">
@@ -1212,8 +1231,8 @@
       let activeDateStr = getSystemTodayStr();
 
       /* Tampilan: Input | Analisa | KPI (lewat #hash). Hanya tampilan aktif yang dirender. */
-      const VIEWS = ["input", "issue", "analisa", "copybr", "ipc", "verif", "notulen", "agenda", "papan", "kpi"];
-      const VIEW_TITLES = { input: "Input Dokumen", issue: "Daftar Issue", analisa: "Analisa", copybr: "Daftar Copy BR", ipc: "IPC", verif: "Verifikasi", kpi: "KPI Pelaksana", notulen: "Notulen Meeting", agenda: "Agenda", papan: "Papan Rilis" };
+      const VIEWS = ["input", "lpb", "issue", "analisa", "copybr", "ipc", "verif", "notulen", "agenda", "papan", "kpi"];
+      const VIEW_TITLES = { input: "Input Dokumen", lpb: "Laporan Penyimpangan", issue: "Daftar Issue", analisa: "Analisa", copybr: "Daftar Copy BR", ipc: "IPC", verif: "Verifikasi", kpi: "KPI Pelaksana", notulen: "Notulen Meeting", agenda: "Agenda", papan: "Papan Rilis" };
       let currentView = "input";
       function viewFromHash() {
         const h = String(location.hash || "").replace(/^#/, "");
@@ -6577,6 +6596,75 @@
       });
       resetIssueForm();
       window.addEventListener("ct:data", renderIssues);
+
+      /* ===== LAPORAN PENYIMPANGAN (baca saja, dari spreadsheet lewat Apps Script) =====
+         Data hanya disimpan di memori, tidak di localStorage. */
+      const LPB_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwBN9DCjnqxvi1lQgV0t11ubbOR3CCp2tMUUNf1UgL-qffheEuYunjtlZrgjg8qW-zB/exec"; // isi dengan URL web app Apps Script (berakhiran /exec)
+      let lpbRows = [], lpbLoaded = false, lpbBusy = false, lpbLimit = 50;
+      const lpbKey = h => String(h).toLowerCase().replace(/[^a-z0-9]/g, "");
+
+      async function loadLpb() {
+        const info = document.getElementById("lpb-info");
+        if (!LPB_SCRIPT_URL) { info.textContent = "Belum tersambung: URL Apps Script belum diisi."; return; }
+        const user = window.firebaseAuth && window.firebaseAuth.currentUser;
+        if (!user) { info.textContent = "Menunggu login. Klik Muat ulang sebentar lagi."; return; }
+        if (lpbBusy) return;
+        lpbBusy = true;
+        info.textContent = "Mengambil data…";
+        try {
+          const res = await fetch(LPB_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ idToken: await user.getIdToken() }) });
+          const data = await res.json();
+          if (data.error) throw new Error(data.error);
+          const keys = data.headers.map(lpbKey);
+          lpbRows = data.rows.map(r => {
+            const o = { cells: data.headers.map((h, i) => [h, r[i]]) };
+            keys.forEach((k, i) => o[k] = String(r[i] || "").trim());
+            return o;
+          }).reverse(); // baris terbaru di atas
+          lpbLoaded = true;
+          fillLpbFilters();
+          renderLpb();
+        } catch (err) {
+          info.textContent = "Gagal mengambil data: " + (err && err.message ? err.message : err) + (lpbLoaded ? " (yang tampil data sebelumnya)" : "");
+        } finally { lpbBusy = false; }
+      }
+
+      function fillLpbFilters() {
+        document.querySelectorAll('[data-view="lpb"] select').forEach(sel => {
+          const old = sel.value;
+          const vals = [...new Set(lpbRows.map(r => r[sel.dataset.key]).filter(Boolean))].sort();
+          sel.innerHTML = `<option value="">${sel.dataset.label}</option>` + vals.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+          if (vals.includes(old)) sel.value = old;
+        });
+      }
+
+      function renderLpb() {
+        if (!lpbLoaded) return;
+        const q = document.getElementById("lpb-q").value.trim().toLowerCase();
+        const sels = [...document.querySelectorAll('[data-view="lpb"] select')];
+        const rows = lpbRows.filter(r => sels.every(s => !s.value || r[s.dataset.key] === s.value) &&
+          (!q || r.cells.some(c => String(c[1]).toLowerCase().includes(q))));
+        document.getElementById("lpb-info").textContent = `${rows.length} dari ${lpbRows.length} laporan`;
+        document.getElementById("lpb-more").classList.toggle("hidden", rows.length <= lpbLimit);
+        document.getElementById("lpb-list").innerHTML = rows.slice(0, lpbLimit).map(r => `<li class="px-4 sm:px-5 py-3 text-xs">
+            <div class="flex flex-wrap items-center gap-2"><span class="font-extrabold text-slate-900">${escapeHtml(r.nolpb)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">${escapeHtml(r.status || "Tanpa status")}</span>
+              <span class="text-slate-500">${escapeHtml([r.tanggalkejadianpenyimpangan, r.area, r.pic && "PIC " + r.pic].filter(Boolean).join(" · "))}</span></div>
+            <div class="mt-0.5 font-semibold">${escapeHtml([r.produk, r.batch].filter(Boolean).join(" · "))}</div>
+            <div class="mt-1 whitespace-pre-wrap break-words line-clamp-3 text-slate-700">${escapeHtml(r.deskripsipenyimpangan)}</div>
+            <details class="mt-1"><summary class="cursor-pointer font-semibold text-blue-700">Semua kolom</summary>
+              <dl class="mt-2 grid sm:grid-cols-[180px_1fr] gap-x-3 gap-y-1">${r.cells.map(c => `<dt class="text-slate-500">${escapeHtml(c[0])}</dt><dd class="whitespace-pre-wrap break-words">${escapeHtml(c[1] || "—")}</dd>`).join("")}</dl>
+            </details></li>`).join("") || `<li class="py-6 text-center text-xs text-slate-500">Tidak ada laporan yang cocok.</li>`;
+      }
+
+      const lpbFilterChanged = () => { lpbLimit = 50; renderLpb(); };
+      document.getElementById("lpb-q").addEventListener("input", lpbFilterChanged);
+      document.querySelectorAll('[data-view="lpb"] select').forEach(s => s.addEventListener("change", lpbFilterChanged));
+      document.getElementById("lpb-more").addEventListener("click", () => { lpbLimit += 50; renderLpb(); });
+      document.getElementById("lpb-refresh").addEventListener("click", loadLpb);
+      window.addEventListener("ct:view", e => { if (e.detail === "lpb" && !lpbLoaded) loadLpb(); });
+      // Halaman bisa dibuka langsung di #lpb sebelum login selesai diperiksa
+      window.addEventListener("load", () => setTimeout(() => { if (location.hash === "#lpb" && !lpbLoaded) loadLpb(); }, 2000));
 
       /* Jembatan ke lapisan sinkronisasi Firestore (modul di bawah) */
       window.__ctSync = window.__ctSync || {};
