@@ -818,38 +818,20 @@
     </section>
 
       </div>
-    <div data-view="issue" class="hidden flex flex-col gap-5">
-      <section class="bg-white border border-slate-200 rounded-2xl shadow-xs p-4 sm:p-5">
-        <h2 id="is-form-title" class="text-sm font-bold text-slate-900 mb-3">Catat issue</h2>
-        <div class="flex flex-col md:flex-row md:items-start gap-3">
-          <label class="block text-xs font-semibold text-slate-600 md:w-56">No. Bets
-            <input type="text" id="is-bets" list="is-bets-list" autocomplete="off" class="mt-1 w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/25 disabled:bg-slate-100" />
-            <datalist id="is-bets-list"></datalist>
-          </label>
-          <label class="block text-xs font-semibold text-slate-600 flex-1">Uraian issue
-            <textarea id="is-note" rows="2" placeholder="Contoh: Paraf KP belum lengkap, menunggu klarifikasi produksi" class="mt-1 w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/25"></textarea>
-          </label>
-          <div class="flex gap-2 md:pt-5">
-            <button type="button" id="is-save" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700">Simpan issue</button>
-            <button type="button" id="is-cancel" class="hidden px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-50">Batal ubah</button>
+    <div data-view="issue" class="hidden">
+      <section class="max-w-3xl mx-auto bg-white border border-slate-200 rounded-2xl shadow-xs">
+        <div class="p-4 sm:p-5 border-b border-slate-200 space-y-3">
+          <h2 class="text-sm font-bold text-slate-900">Daftar issue</h2>
+          <textarea id="is-text" rows="2" aria-label="Kejadian yang perlu diperhatikan" placeholder="Tulis kejadian yang perlu diperhatikan" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/25"></textarea>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="date" id="is-date" aria-label="Tanggal kejadian" class="px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/25" />
+            <select id="is-level" aria-label="Tingkat" class="px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/25"><option>Urgent</option><option selected>Penting</option><option>Biasa</option></select>
+            <button type="button" id="is-save" class="ml-auto px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700">Tambah</button>
+            <button type="button" id="is-cancel" class="hidden px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-50">Batal</button>
           </div>
         </div>
-      </section>
-      <section class="bg-white border border-slate-200 rounded-2xl shadow-xs">
-        <div class="px-4 sm:px-5 pt-4 flex flex-wrap items-center justify-between gap-3">
-          <div><h2 class="text-sm font-bold text-slate-900">Daftar issue</h2><p id="is-summary" class="text-xs text-slate-500"></p></div>
-          <button type="button" id="is-csv" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50">Ekspor (CSV)</button>
-        </div>
-        <div class="px-4 sm:px-5 py-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <input type="search" id="is-q" placeholder="Cari No. Bets, produk, atau isi issue" aria-label="Cari issue" class="sm:col-span-2 px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/25" />
-          <select id="is-status" aria-label="Status issue" class="px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/25"><option value="OPEN">Belum selesai</option><option value="CLOSED">Selesai</option><option value="ALL">Semua</option></select>
-        </div>
-        <div class="overflow-x-auto border-t border-slate-200">
-          <table class="w-full text-xs">
-            <thead class="bg-slate-50 text-slate-500 text-[11px]"><tr><th class="py-2 px-4 text-left">No. Bets &amp; produk</th><th class="py-2 px-3 text-left">Issue</th><th class="py-2 px-3 text-left">Sejak</th><th class="py-2 px-3 text-left">Status batch</th><th class="py-2 px-3 text-right">Aksi</th></tr></thead>
-            <tbody id="is-body" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
+        <label class="flex items-center gap-2 px-4 sm:px-5 py-2.5 text-xs text-slate-600"><input type="checkbox" id="is-show-done" /> Tampilkan yang sudah selesai</label>
+        <ul id="is-list" class="border-t border-slate-200 divide-y divide-slate-100"></ul>
       </section>
     </div>
     <div data-view="analisa" class="hidden flex flex-col gap-5">
@@ -2904,8 +2886,6 @@
         if (currentView === "input") { renderTodayCompleteList(); renderReadyList(); renderTargetList(); }
         if (currentView === "input") {
           renderMatrixTable(getFilteredBatches());
-        } else if (currentView === "issue") {
-          renderIssueView();
         } else if (currentView === "analisa") {
           renderKpisAndCharts(batches.filter(b => !b.awaiting));   // analisa memakai seluruh batch yang sudah punya dokumen
           renderDailyRelease();
@@ -2917,7 +2897,6 @@
           renderVerView();
         }
         updateCopyBRNavCount();
-        updateIssueNavCount();
         updateActNavCount();
         updateRjNavCount();
         window.dispatchEvent(new Event("ct:data"));
@@ -4365,7 +4344,6 @@
         }
 
         const savedCopy = cloneObj(formDraft);
-        stampIssueDates(batches.find(b => b.id === editingOriginalId), savedCopy);
         stampKpiForBatch(savedCopy);
         if (editingOriginalId) {
           const idx = batches.findIndex(b => b.id === editingOriginalId);
@@ -4425,7 +4403,6 @@
         }
 
         const savedCopy = cloneObj(formDraft);
-        stampIssueDates(batches.find(b => b.id === editingOriginalId), savedCopy);
         stampKpiForBatch(savedCopy);
         if (editingOriginalId) {
           const idx = batches.findIndex(b => b.id === editingOriginalId);
@@ -6520,135 +6497,86 @@
       window.deleteMasterProduct = deleteMasterProduct;
       window.saveMasterProduct = saveMasterProduct;
 
-      /* =====================================================================
-         DAFTAR ISSUE (memakai batch.issueOpen / batch.issueNote)
-         ===================================================================== */
+      /* ===== DAFTAR ISSUE (kind ISU), disimpan bersama activities; tidak terkait No. Bets ===== */
       let issueEditId = null;
 
-      // Catat kapan issue dibuka / ditutup. Data lama tanpa tanggal dibiarkan kosong.
-      function stampIssueDates(prev, next) {
-        const was = !!(prev && prev.issueOpen), is = !!next.issueOpen;
-        if (!was && is) { next.issueSince = getSystemTodayStr(); delete next.issueClosedAt; }
-        else if (was && !is) next.issueClosedAt = getSystemTodayStr();
-      }
-
-      function issueItems() {
-        return batches.filter(b => b.issueOpen || String(b.issueNote || "").trim());
-      }
-
-      function updateIssueNavCount() {
-        const n = batches.filter(b => b.issueOpen).length;
-        document.querySelectorAll("[data-issue-count]").forEach(el => { el.textContent = n; el.classList.toggle("hidden", !n); });
-      }
-
-      function filteredIssues() {
-        const q = document.getElementById("is-q").value.trim().toLowerCase();
-        const st = document.getElementById("is-status").value;
-        return issueItems()
-          .filter(b => st === "ALL" || (st === "OPEN") === !!b.issueOpen)
-          .filter(b => !q || `${batchLabel(b)} ${b.batchName || ""} ${b.issueNote || ""}`.toLowerCase().includes(q))
-          // belum selesai dulu, lalu yang paling lama (tanpa tanggal dianggap paling lama)
-          .sort((a, c) => (c.issueOpen ? 1 : 0) - (a.issueOpen ? 1 : 0) || String(a.issueSince || "").localeCompare(String(c.issueSince || "")));
-      }
-
-      function renderIssueView() {
-        const body = document.getElementById("is-body");
-        if (!body) return;
-        document.getElementById("is-bets-list").innerHTML = batches.map(b => `<option value="${escapeHtml(batchLabel(b))}">${escapeHtml(batchProductText(b))}</option>`).join("");
-        const all = issueItems(), open = all.filter(b => b.issueOpen).length;
-        document.getElementById("is-summary").textContent = `${open} belum selesai, ${all.length - open} selesai`;
-        const rows = filteredIssues();
+      function renderIssues() {
+        const all = activities.filter(a => a.kind === "ISU");
+        const open = all.filter(a => !a.done).length;
+        document.querySelectorAll("[data-issue-count]").forEach(el => { el.textContent = open; el.classList.toggle("hidden", !open); });
+        const list = document.getElementById("is-list");
+        const showDone = document.getElementById("is-show-done").checked;
+        const rank = { Urgent: 0, Penting: 1, Biasa: 2 };
+        const rows = all.filter(a => showDone || !a.done)
+          .sort((a, b) => !!a.done - !!b.done || rank[a.level] - rank[b.level] || String(b.date).localeCompare(String(a.date)));
         if (!rows.length) {
-          body.innerHTML = `<tr><td colspan="5" class="py-6 px-4 text-center text-slate-500">${all.length ? "Tidak ada issue yang cocok dengan filter ini." : "Belum ada issue. Catat lewat formulir di atas."}</td></tr>`;
+          list.innerHTML = `<li class="px-4 sm:px-5 py-6 text-center text-xs text-slate-500">${all.length ? "Semua issue sudah selesai." : "Belum ada issue. Tulis di kolom atas, lalu klik Tambah."}</li>`;
           return;
         }
-        const btn = "px-2.5 py-1 rounded-lg text-[11px] font-semibold ml-1";
-        body.innerHTML = rows.map(b => {
-          const id = escapeHtml(b.id);
-          const age = b.issueOpen && b.issueSince ? diffDays(b.issueSince, getSystemTodayStr()) : null;
-          const since = b.issueSince
-            ? `${escapeHtml(formatShortDate(b.issueSince))}${age > 0 ? `<div class="text-[11px] ${age >= 7 ? "text-red-700 font-bold" : "text-slate-500"}">${age} hari</div>` : ""}`
-            : "—";
-          const state = b.issueOpen
-            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">Belum selesai</span>`
-            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Selesai${b.issueClosedAt ? " " + escapeHtml(formatDayMonth(b.issueClosedAt)) : ""}</span>`;
-          return `<tr class="align-top hover:bg-slate-50">
-            <td class="py-2.5 px-4"><div class="font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(batchLabel(b))}</div><div class="text-slate-600">${escapeHtml(batchProductText(b))}</div></td>
-            <td class="py-2.5 px-3 min-w-[240px]"><div class="whitespace-pre-wrap mb-1">${escapeHtml(b.issueNote || "(belum ada catatan)")}</div>${state}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap">${since}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(evaluateBatch(b).statusLabel)}</td>
-            <td class="py-2.5 px-3 text-right whitespace-nowrap">
-              <button type="button" data-is="toggle" data-id="${id}" class="${btn} ${b.issueOpen ? "bg-emerald-600 text-white hover:bg-emerald-700" : "bg-amber-50 text-amber-800 hover:bg-amber-100"}">${b.issueOpen ? "Tandai selesai" : "Buka lagi"}</button>
-              <button type="button" data-is="edit" data-id="${id}" class="${btn} bg-slate-100 hover:bg-slate-200">Ubah</button>
-              <button type="button" data-is="detail" data-id="${id}" class="${btn} bg-slate-100 hover:bg-slate-200">Detail batch</button>
-            </td></tr>`;
+        const tone = { Urgent: "bg-red-100 text-red-800", Penting: "bg-amber-100 text-amber-800", Biasa: "bg-slate-100 text-slate-700" };
+        list.innerHTML = rows.map(a => {
+          const id = escapeHtml(a.id);
+          return `<li class="flex items-start gap-3 px-4 sm:px-5 py-3">
+            <input type="checkbox" data-is="done" data-id="${id}" ${a.done ? "checked" : ""} aria-label="Tandai selesai" title="Tandai selesai" class="mt-0.5" />
+            <div class="min-w-0 flex-1">
+              <div class="text-sm whitespace-pre-wrap break-words ${a.done ? "line-through text-slate-400" : "text-slate-900"}">${escapeHtml(a.title)}</div>
+              <div class="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-500"><span class="px-1.5 py-0.5 rounded-md font-bold ${tone[a.level] || tone.Biasa}">${escapeHtml(a.level)}</span>${escapeHtml(formatShortDate(a.date))}</div>
+            </div>
+            <button type="button" data-is="edit" data-id="${id}" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200">Ubah</button>
+            <button type="button" data-is="del" data-id="${id}" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-red-50 text-red-700 hover:bg-red-100">Hapus</button>
+          </li>`;
         }).join("");
       }
 
       function resetIssueForm() {
         issueEditId = null;
-        const bets = document.getElementById("is-bets");
-        bets.value = ""; bets.disabled = false;
-        document.getElementById("is-note").value = "";
-        document.getElementById("is-form-title").textContent = "Catat issue";
+        document.getElementById("is-text").value = "";
+        document.getElementById("is-date").value = getSystemTodayStr();
+        document.getElementById("is-level").value = "Penting";
+        document.getElementById("is-save").textContent = "Tambah";
         document.getElementById("is-cancel").classList.add("hidden");
       }
 
-      function saveIssueForm() {
-        const text = document.getElementById("is-bets").value;
-        const b = issueEditId ? batches.find(x => x.id === issueEditId) : tgFindBatch(text);
-        const note = document.getElementById("is-note").value.trim();
-        if (!b) return showToast("No. Bets tidak ditemukan. Pilih dari daftar.", "error");
-        if (!note) return showToast("Uraian issue wajib diisi.", "error");
-        if (!issueEditId && b.issueOpen) return showToast("Batch ini masih punya issue terbuka. Pakai tombol Ubah agar catatan lama tidak tertimpa.", "error");
-        const prev = { issueOpen: b.issueOpen };
-        b.issueNote = note;
-        if (!issueEditId) b.issueOpen = true;
-        stampIssueDates(prev, b);
-        saveBatches(); resetIssueForm(); renderDashboard();
-        showToast(`Issue batch ${batchLabel(b)} disimpan.`, "success");
-      }
-
-      function onIssueAction(ev) {
-        const el = ev.target.closest("[data-is]");
-        if (!el) return;
-        const b = batches.find(x => x.id === el.dataset.id);
-        if (!b) return;
-        if (el.dataset.is === "detail") return openBatchModal(b.id);
-        if (el.dataset.is === "edit") {
-          issueEditId = b.id;
-          const bets = document.getElementById("is-bets");
-          bets.value = batchLabel(b); bets.disabled = true;
-          document.getElementById("is-note").value = b.issueNote || "";
-          document.getElementById("is-form-title").textContent = "Ubah issue";
-          document.getElementById("is-cancel").classList.remove("hidden");
-          document.getElementById("is-note").focus();
-          return;
+      function saveIssue() {
+        const title = document.getElementById("is-text").value.trim();
+        if (!title) return showToast("Tulis dulu kejadiannya.", "error");
+        let r = activities.find(a => a.id === issueEditId);
+        if (!r) {
+          r = { id: "ISU-" + generateNextBatchId(), kind: "ISU", done: false, createdAt: new Date().toISOString(), createdBy: actUser() };
+          activities.unshift(r);
         }
-        const prev = { issueOpen: b.issueOpen };
-        b.issueOpen = !b.issueOpen;
-        stampIssueDates(prev, b);
-        saveBatches(); renderDashboard();
-        showToast(`Issue batch ${batchLabel(b)} ${b.issueOpen ? "dibuka lagi" : "ditandai selesai"}.`, "success");
+        r.title = title;
+        r.date = document.getElementById("is-date").value || getSystemTodayStr();
+        r.level = document.getElementById("is-level").value;
+        resetIssueForm();
+        saveActivities();
       }
 
-      function exportIssueCsv() {
-        const q = v => { let t = String(v == null ? "" : v); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
-        const lines = [["No. Bets", "Produk", "Issue", "Status issue", "Sejak", "Selesai", "Status batch"]].concat(
-          filteredIssues().map(b => [batchLabel(b), batchProductText(b), b.issueNote || "", b.issueOpen ? "Belum selesai" : "Selesai", b.issueSince || "", b.issueOpen ? "" : (b.issueClosedAt || ""), evaluateBatch(b).statusLabel]))
-          .map(r => r.map(q).join(","));
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
-        a.download = "daftar-issue-" + getSystemTodayStr() + ".csv";
-        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      }
-
-      document.getElementById("is-save").addEventListener("click", saveIssueForm);
+      document.getElementById("is-save").addEventListener("click", saveIssue);
       document.getElementById("is-cancel").addEventListener("click", resetIssueForm);
-      document.getElementById("is-csv").addEventListener("click", exportIssueCsv);
-      document.getElementById("is-q").addEventListener("input", renderIssueView);
-      document.getElementById("is-status").addEventListener("change", renderIssueView);
-      document.getElementById("is-body").addEventListener("click", onIssueAction);
+      document.getElementById("is-show-done").addEventListener("change", renderIssues);
+      document.getElementById("is-list").addEventListener("click", e => {
+        const el = e.target.closest("[data-is]");
+        const r = el && activities.find(a => a.id === el.dataset.id);
+        if (!r) return;
+        if (el.dataset.is === "done") { r.done = el.checked; saveActivities(); }
+        else if (el.dataset.is === "del") {
+          if (!window.confirm("Hapus issue ini?\n\n" + r.title)) return;
+          activities = activities.filter(a => a.id !== r.id);
+          if (issueEditId === r.id) resetIssueForm();
+          saveActivities();
+        } else {
+          issueEditId = r.id;
+          document.getElementById("is-text").value = r.title;
+          document.getElementById("is-date").value = r.date;
+          document.getElementById("is-level").value = r.level;
+          document.getElementById("is-save").textContent = "Simpan";
+          document.getElementById("is-cancel").classList.remove("hidden");
+          document.getElementById("is-text").focus();
+        }
+      });
+      resetIssueForm();
+      window.addEventListener("ct:data", renderIssues);
 
       /* Jembatan ke lapisan sinkronisasi Firestore (modul di bawah) */
       window.__ctSync = window.__ctSync || {};
