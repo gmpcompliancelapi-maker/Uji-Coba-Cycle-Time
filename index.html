@@ -6104,10 +6104,14 @@
           dlg.style.cssText = "width:min(420px,92vw);margin:auto";
           dlg.innerHTML = `<h3 class="text-sm font-bold">${E(batchLabel(b))}</h3><p class="text-xs text-slate-500 mb-2">${E(batchProductText(b))}</p>` +
             docs.map(def => `<label class="block text-xs font-semibold mb-2">Keterangan ${b.repack && def.code === "KS" ? "PPI Repack" : def.code}<textarea data-code="${def.code}" rows="2" class="w-full mt-1 px-3 py-2 text-sm font-normal bg-white border border-slate-300 rounded-xl">${E(b.docs[def.code].arrivalNote)}</textarea></label>`).join("") +
-            `<div class="flex justify-end gap-2 mt-3"><button type="button" data-x class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-300">Tutup</button><button type="button" data-s class="px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white">Simpan keterangan</button></div>`;
+            `<div class="flex justify-end gap-2 mt-3"><button type="button" data-del class="mr-auto px-3 py-2 rounded-xl text-xs font-bold border border-red-200 bg-red-50 text-red-700">Hapus Batch</button><button type="button" data-x class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-300">Tutup</button><button type="button" data-s class="px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white">Simpan keterangan</button></div>`;
           document.body.appendChild(dlg);
           dlg.addEventListener("close", () => dlg.remove());
           dlg.querySelector("[data-x]").onclick = () => dlg.close();
+          dlg.querySelector("[data-del]").onclick = () => {
+            deleteBatch(id); // sudah ada konfirmasi di dalamnya
+            if (!batches.some(x => x.id === id)) { picked.delete(id); dlg.close(); render(); }
+          };
           dlg.querySelector("[data-s]").onclick = () => {
             const cur = batches.find(x => x.id === id);
             if (!cur || info(cur).done) { dlg.close(); return showToast("Batch sudah Released atau tidak ditemukan.", "error"); }
