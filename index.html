@@ -6093,8 +6093,39 @@
           if (n) { saveBatches(); renderDashboard(); showToast(n + " batch " + (target ? "ditargetkan " + formatDayMonth(target) : "dikembalikan tanpa target") + ".", "success"); }
           render();
         }
+        // Klik kartu "Kurang dokumen" -> isi keterangan, hanya untuk dokumen yang belum masuk
+        function openMissingNotes(id) {
+          const b = batches.find(x => x.id === id);
+          if (!b || info(b).done) return;
+          const docs = DOC_LIST.filter(def => { const d = b.docs && b.docs[def.code]; return d && d.required && !d.receiveTime; });
+          if (!docs.length) return;
+          const dlg = document.createElement("dialog");
+          dlg.className = "rounded-2xl border border-slate-200 bg-white p-4 text-slate-700";
+          dlg.style.cssText = "width:min(420px,92vw);margin:auto";
+          dlg.innerHTML = `<h3 class="text-sm font-bold">${E(batchLabel(b))}</h3><p class="text-xs text-slate-500 mb-2">${E(batchProductText(b))}</p>` +
+            docs.map(def => `<label class="block text-xs font-semibold mb-2">Keterangan ${b.repack && def.code === "KS" ? "PPI Repack" : def.code}<textarea data-code="${def.code}" rows="2" class="w-full mt-1 px-3 py-2 text-sm font-normal bg-white border border-slate-300 rounded-xl">${E(b.docs[def.code].arrivalNote)}</textarea></label>`).join("") +
+            `<div class="flex justify-end gap-2 mt-3"><button type="button" data-x class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-300">Tutup</button><button type="button" data-s class="px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white">Simpan keterangan</button></div>`;
+          document.body.appendChild(dlg);
+          dlg.addEventListener("close", () => dlg.remove());
+          dlg.querySelector("[data-x]").onclick = () => dlg.close();
+          dlg.querySelector("[data-s]").onclick = () => {
+            const cur = batches.find(x => x.id === id);
+            if (!cur || info(cur).done) { dlg.close(); return showToast("Batch sudah Released atau tidak ditemukan.", "error"); }
+            let n = 0;
+            dlg.querySelectorAll("textarea").forEach(t => {
+              const d = cur.docs[t.dataset.code], note = t.value.trim();
+              if (!d || note === String(d.arrivalNote || "").trim()) return;
+              d.arrivalNote = note; d.arrivalNoteDone = false; n++;
+            });
+            dlg.close();
+            if (n) { saveBatches(); renderDashboard(); render(); showToast(`Keterangan ${batchLabel(cur)} disimpan.`, "success"); }
+          };
+          dlg.showModal();
+        }
         const root = document.querySelector('[data-view="papan"]');
         root.addEventListener("click", (e) => {
+          const c = e.target.closest("[data-bid]");
+          if (c && !e.target.matches("input")) { e.preventDefault(); openMissingNotes(c.dataset.bid); return; }
           const b = e.target.closest("[data-pb]"); if (!b) return;
           const a = b.dataset.pb, step = a === "next" ? 1 : -1;
           if (a === "new") {
